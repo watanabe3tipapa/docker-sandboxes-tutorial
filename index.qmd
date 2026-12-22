@@ -1,12 +1,11 @@
 ---
 pagetitle: "Docker Sandboxes Tutorial"
-page-layout: custom
 ---
 
-::: {.hero style="background: linear-gradient(160deg, #0a2a5e 0%, #0869c7 100%); color: #fff; padding: 4rem 1.5rem; text-align: center;"}
+::: {.hero style="background: linear-gradient(160deg, #0a2a5e 0%, #0869c7 100%); color: #fff; max-width: 880px; margin: 1.5rem auto 2.5rem; padding: 3rem 2rem; border-radius: 16px; text-align: center; box-shadow: 0 8px 24px -10px rgba(31,35,40,0.25);"}
 # Docker Sandboxes Tutorial
 
-コーディングエージェントを隔離して安全に動かす方法を、順を追って学べる日本語入門サイト。
+コーディングエージェントを隔離して安全に動かす方法を、順を追って学べる入門サイト（日本語版）。
 
 [GitHub](https://github.com/watanabe3tipapa/docker-sandboxes-tutorial){.btn .btn-light .mt-3}
 :::
