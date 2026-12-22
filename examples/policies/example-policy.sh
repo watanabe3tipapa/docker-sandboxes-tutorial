@@ -2,7 +2,7 @@
 # ネットワークポリシーの設定例（第9〜10章で解説）
 #
 # sbx には「ポリシーを記述するYAMLファイル」形式はなく、ルールは
-# `sbx policy` コマンドで登録します（`sbx policy ls` で確認できます）。
+# `sbx policy` コマンドで登録します（あなたは `sbx policy ls` で確認します）。
 # 以下は dry-run ではなく実際にルールを登録するコマンドです。
 # 実行する前に sbx policy ls で現在の状態を確認してください。
 set -euo pipefail
@@ -12,7 +12,7 @@ set -euo pipefail
 sbx policy init balanced
 
 # 2) 社内サービスへのアクセスを1ツール（このsandbox）に追加許可
-#    明示的な deny があれば allow より優先されます
+#    明示的な deny は allow より優先します
 sbx policy allow network api.example.com:443
 
 # 3) 特定の外部ホストを明示的に拒否

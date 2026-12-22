@@ -72,11 +72,11 @@ part: 基本操作
 
 ## 実験的コマンド
 
-`sbx env`（`sbxenv.yaml` による宣言的管理）、`sbx kit`（Kit 成果物の管理、第11章）、`sbx setup`（ホスト構成の検出と準備）は **Experimental** で、将来変更・削除される可能性があります。チュートリアルのサンプルとして使う場合は、その旨を明記します。
+`sbx env`（`sbxenv.yaml` による宣言的管理）、`sbx kit`（Kit 成果物の管理、第11章）、`sbx setup`（ホスト構成の検出と準備）は **Experimental** で、Docker 公式は将来これらを変更・削除する可能性があります。あなたがチュートリアルのサンプルとして使う場合は、その旨を明記してください。
 
 ## `--cloud` ディスパッチ
 
-同じコマンドで場所を切り替えられます。クラウド版は Docker Cloud Sandboxes API にディスパッチされ、対応する verb が増えています。`sbx --cloud --help` で対象コマンドを確認してください。
+あなたは同じコマンドで実行場所を切り替えます。`--cloud` を付けると、CLI は処理を Docker Cloud Sandboxes API へディスパッチします。対応する verb はバージョンごとに増えています。`sbx --cloud --help` で対象コマンドを確認してください。
 
 ```bash
 sbx --cloud ls
@@ -98,6 +98,6 @@ sbx --cloud secret set anthropic
 
 - 日常運用は `run` / `create` / `ls` / `exec` / `stop` / `rm` が中心
 - 環境設定は `policy` / `secret` / `settings` / `daemon`、`--cloud` でクラウドへ切り替える
-- 実験的コマンドは将来変更されうるものとして扱い、`--help` で裏を取る習慣を付ける
+- 実験的コマンドは、Docker 公式が将来変更・削除する可能性があるものとして扱い、`--help` で裏を取る習慣を付ける
 
 次は [ローカルとクラウド](06-local-and-cloud.qmd) で、実行場所の選び方を扱います。

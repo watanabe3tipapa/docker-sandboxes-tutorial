@@ -15,10 +15,10 @@ part: 応用編
 
 ## 概要
 
-「ある処理を sandbox の中で隔離して実行したい」を、アプリケーション側のコードから行うための経路が用意されています。公式の [Docker Sandboxes SDK](https://docs.docker.com/sandboxes-api/) には **Go SDK**、**TypeScript SDK**、そして **REST API** があります。Python 向けの公式 SDK は（この執筆時点では）提供されておらず、Python から使う場合は REST API 経路の検討が必要です。
+Docker 公式は「ある処理を sandbox の中で隔離して実行したい」という要件に応える経路を用意しています。公式の [Docker Sandboxes SDK](https://docs.docker.com/sandboxes-api/) には **Go SDK**、**TypeScript SDK**、そして **REST API** があります。Docker 公式は（この執筆時点では）Python 向けの公式 SDK を提供していません。あなたが Python から使う場合は、REST API 経路を検討してください。
 
 ::: {.callout-warning}
-SDK / REST API は実験的（Experimental）です。機能・インターフェース・挙動が将来変更される可能性があります。問題点は [Docker Sandboxes SDK の Issue トラッカー](https://github.com/docker/sandbox-sdk/issues) で追跡されます。
+SDK / REST API は実験的（Experimental）です。Docker 公式は将来、機能・インターフェース・挙動を変更する可能性があります。開発チームは問題点を [Docker Sandboxes SDK の Issue トラッカー](https://github.com/docker/sandbox-sdk/issues) で追跡します。
 :::
 
 ## Go SDK の最小例
@@ -63,7 +63,7 @@ process.stdout.write(stdout);
 
 ## REST API
 
-HTTP API 経由でも sandbox の作成・コマンド実行・削除ができます。SDK が使えない言語や、既存のサービスから sandbox を呼び出したい場合の経路です。手順（sandbox を作る → コマンドを実行する → クリーンアップする）の詳細は公式の [Get started with the REST API](https://docs.docker.com/sandboxes-api/http-api/get-started/) を参照してください。
+あなたは HTTP API 経由でも sandbox を作成・実行・削除します。SDK が使えない言語や、既存のサービスから sandbox を呼び出したい場合は、この経路を使います。手順（sandbox を作る → コマンドを実行する → クリーンアップする）の詳細は、公式の [Get started with the REST API](https://docs.docker.com/sandboxes-api/http-api/get-started/) を参照してください。
 
 ## 使い分けの目安
 
@@ -78,7 +78,7 @@ HTTP API 経由でも sandbox の作成・コマンド実行・削除ができ�
 ## 学習の流れ
 
 1. 読む — SDK 2種と REST API の使い分け表を確認する
-2. 手元で動かす — 使っている言語の最小例を公式の Get started 手順に沿って実行する
+2. 手元で動かす — 使っている言語の最小例を公式の Get started 手順どおりに実行する
 3. 演習で確かめる — [第13章](13-exercises.qmd) の第12章の問題
 
 ## まとめ

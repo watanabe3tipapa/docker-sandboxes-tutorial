@@ -50,7 +50,7 @@ Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
 
 ### Linux（Ubuntu）
 
-Docker Engine と一緒に導入する方法と、`sbx` だけを入れる方法があります。
+あなたは Docker Engine と一緒に `sbx` を導入する方法と、`sbx` だけをインストールする方法のどちらかを選びます。
 
 ```bash
 # Docker Engine と一緒にインストール
@@ -62,10 +62,10 @@ sudo apt install docker-sbx
 ```
 
 ::: {.callout-warning}
-Linux Mint や Pop!_OS のような Ubuntu 派生ディストリビューションは公式にテストされておらず、利便スクリプトが誤ったリポジトリを設定する場合があります。
+Linux Mint や Pop!_OS のような Ubuntu 派生ディストリビューションを Docker 公式はテストしていません。そのため、利便スクリプトが誤ったリポジトリを設定する場合があります。
 :::
 
-ほかのOSや手動インストールは、公式の [Install Docker Sandboxes](https://docs.docker.com/sandboxes-cli/install/) を参照してください。
+他のOSや手動インストールは、公式の [Install Docker Sandboxes](https://docs.docker.com/sandboxes-cli/install/) を参照してください。
 
 ## サインインと動作確認
 
@@ -82,7 +82,7 @@ sbx version
 sbx diagnose
 ```
 
-`sbx diagnose` は CLI バイナリの場所、daemon への接続、仮想化サポート、ディスク容量などをチェックします。daemon が動いていない場合は以下で起動できます。
+`sbx diagnose` は CLI バイナリの場所、daemon への接続、仮想化サポート、ディスク容量などをチェックします。daemon が動いていない場合は、あなたが以下で起動します。
 
 ```bash
 sbx daemon start
@@ -100,7 +100,7 @@ error: global network policy has not been initialized
   try: sbx policy init <allow-all|balanced|deny-all>
 ```
 
-これはバグではなく、sandbox の外向きネットワークの初期ルールを決めていないためです。開発用途では次が推奨です。
+これはバグではありません。あなたが sandbox の外向きネットワークの初期ルールをまだ決めていないため、`sbx` が止めます。開発用途では次を推奨します。
 
 ```bash
 sbx policy init balanced
@@ -119,7 +119,7 @@ sbx policy init balanced
 3. 演習で確かめる — [第13章](13-exercises.qmd) の第2章の問題
 
 ::: {.callout-tip}
-この章の作業はホスト側の準備だけです。以後の章のコマンドは、すべてこの状態から実行できます。
+この章の作業はホスト側の準備だけです。以後の章では、あなたはすべてのコマンドをこの状態から実行します。
 :::
 
 ## まとめ

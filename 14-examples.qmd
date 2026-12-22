@@ -19,7 +19,7 @@ sbx create --clone claude .
 ```
 
 - エージェントはプライベートコピーを編集し、ホストのリポジトリは読み取り専用です。
-- エージェントのコミットは、ホスト側に `sandbox-<name>` という名前の Git リモートとしてアクセスできます。成果はクローン側でコミットし、ホストで `git fetch sandbox-review-work` して取り込むか、クローン側からリモートへ push します。
+- あなたはホスト側で `sandbox-<name>` リモート経由でエージェントのコミットへアクセスします。成果はクローン側でコミットし、ホストで `git fetch sandbox-review-work` して取り込むか、クローン側からリモートへ push します。
 - sandbox を消す前に取り込みを済ませてください。GitHub への push にはサービスシークレットで資格情報を注入します（第8章）。
 
 ::: {.callout-note}
@@ -68,7 +68,7 @@ sbx run --name app claude .
 
 - 長い作業はクラウド sandbox に任せ、切断後も動かし続けます（TTL と課金に注意。第6章）。
 - 定期的なレビュー等の定型タスクはスケジュール実行で新しい sandbox ごとに実行します。結果は sandbox の外（Issue への投稿など）に保存させる設計にします。
-- Webhook トリガーでは関連する実行間で sandbox を共有できます。どちらの場合も「sandbox 内のファイルは実行終了時に消える」前提で、成果の保存先を先に決めてください。
+- Webhook トリガーは関連する実行間で sandbox を共有します。どちらの場合も「sandbox 内のファイルは実行終了時に消える」前提で、あなたは成果の保存先を先に決めてください。
 
 ## 例14-6：Quarto Editor PE ローカル版における応用実装（OpenCode パネルと VM-web-sv）
 
@@ -96,13 +96,13 @@ sbx run --name app claude .
    sbx exec --no-progress -w <作業ディレクトリ> quarto-editor-pe-<millis> opencode run [--agent plan|build] [--model <model>] <プロンプト>
    ```
 
-3. 終了・エラー・停止のどの経路でも、最後に `sbx --no-input rm --force <名前>` で sandbox を片付けます。使い捨てであることが、設定や作業状態を持ち越さない鍵です。
-4. `sbx` が見つからない、または作成に失敗した場合は、理由（作成エラーの先頭行）をパネルに表示したうえでホスト上の `opencode run` にフォールバックします。sandbox なしでも panel が使える一方、「sandbox で実行したつもりがホストで動いていた」という取り違えが起きないよう、表示を切り替える設計です。
+3. 終了・エラー・停止のどの経路でも、パネルは最後に `sbx --no-input rm --force <名前>` で sandbox を片付けます。使い捨てであることが、設定や作業状態を持ち越さない鍵です。
+4. `sbx` が見つからない、または作成に失敗した場合は、パネルは理由（作成エラーの先頭行）を表示したうえでホスト上の `opencode run` で実行を続けます。sandbox なしでもパネルを使えます。一方で、あなたが「sandbox で実行したつもりがホストで動いていた」という取り違えをしないよう、パネルは表示を切り替えます。
 
-補足として、現在の文書を作業対象にする機能では、文書をホストの一時フォルダへ書き出してそこを作業ディレクトリにします。実行後にファイルを読み戻し、変更があれば差分プレビューで確認してから適用する流れです。モデル・モード・作業ディレクトリ・sandbox の有効/無効といった設定は端末内（`localStorage`）に保存され、次回パネルを開いたときに復元されます。
+補足として、現在の文書を作業対象にする機能では、エディタは文書をホストの一時ディレクトリへ書き出し、そこを作業ディレクトリにします。実行後にエディタはファイルを読み戻します。変更があれば、あなたは差分プレビューで確認してから適用します。モデル・モード・作業ディレクトリ・sandbox の有効/無効といった設定は、パネルが端末内（`localStorage`）へ保存し、次回パネルを開いたときに復元します。
 
 ::: {.callout-warning}
-ローカルモデル（Ollama / MLX 等）は sandbox の VM 内からは届かないため、パネルではホスト実行への切り替えが案内されます。「VM 内ではホストの localhost サービスに届かない」という制約は、sandbox を使う際の一般的な注意点でもあります。また認証情報は VM 内のファイルには保存せずホスト側で注入する設計と案内されており、事前に `sbx login` と `sbx policy init balanced` が必要です。
+ローカルモデル（Ollama / MLX 等）は sandbox の VM 内からは届かないため、パネルはホスト実行への切り替えを案内します。「VM 内からはホストの localhost サービスに届かない」という制約は、sandbox を使う際の一般的な注意点でもあります。またパネルは、認証情報を VM 内のファイルへ保存せず、ホスト側で注入する設計だと説明します。実行前には、あなたが `sbx login` と `sbx policy init balanced` を済ませてください。
 :::
 
 ### 応用2：VM-web-sv — microVM 上の試験用 Web サーバーへのデプロイ
@@ -115,17 +115,17 @@ sbx run --name app claude .
 4. VM 内で `python3 -m http.server 8000 --directory dist` を起動し、`sbx port publish VM-web-sv 48173:8000` で公開して `http://127.0.0.1:48173/` で確認します。
 
 ::: {.callout-note}
-sandbox を停止すると Web サーバーも止まります（再デプロイか、再起動で復旧）。sandbox を削除すると VM 内の Python3 も消え、次回デプロイで再導入されます。「停止≠削除でファイルが残る」という第3章のライフサイクルが、そのまま効いています。
+sandbox を停止すると Web サーバーも止まります（再デプロイか、再起動で復旧します）。sandbox を削除すると VM 内の Python3 も消えます。次回デプロイで、エディタは Python3 を再導入します。「停止≠削除でファイルが残る」という第3章のライフサイクルが、そのまま効いています。
 :::
 
 ### ローカル API 版（Web 版＋`npm run server`）の位置づけ
 
 Web 版でも、本物の Quarto CLI レンダリングや Colab 連携を使いたい場合は、ローカルで `npm run server`（`server/quarto-api.js`、ポート3001）を起動します。`POST /api/render` がローカルの Quarto CLI でレンダリングし、`/api/colab/*` が `google-colab-cli` の子プロセス起動を橋渡しします。CORS は localhost と Tauri オリジンに限定され、静的公開環境（Vercel 等）にはこのサーバーが存在しないためブラウザ内レンダリングにフォールバックします。
 
-つまり同じエディタでも、(1) ブラウザ内、(2) ローカルプロセス、(3) microVM 内、と「実行場所の境界」を切り替えられるのがローカル版の応用実装の要点であり、本チュートリアルの sandbox の考え方（共有範囲と実行場所を明示的に選ぶ）をそのまま体現しています。デスクトップ版のビルド方法や各機能の詳細は、[Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) と [リポジトリ](https://github.com/watanabe3tipapa/quarto-editor-pe)（`src-tauri/src/lib.rs`、`server/quarto-api.js`）を参照してください。
+つまり同じエディタでも、エディタは実行場所を (1) ブラウザ内、(2) ローカルプロセス、(3) microVM 内と切り替えます。この「実行場所の境界」を切り替える点がローカル版の応用実装の要点であり、本チュートリアルの sandbox の考え方（共有範囲と実行場所を明示的に選ぶ）を示しています。デスクトップ版のビルド方法や各機能の詳細は、[Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) と [リポジトリ](https://github.com/watanabe3tipapa/quarto-editor-pe)（`src-tauri/src/lib.rs`、`server/quarto-api.js`）を参照してください。
 
 ::: {.callout-note}
-OpenCode パネルと VM-web-sv は macOS デスクトップ版の機能です（非 macOS では「デスクトップ版でのみ利用できます」というエラーになります）。Windows / Linux 向けデスクトップビルドは執筆時点では公開されていません。
+OpenCode パネルと VM-web-sv は macOS デスクトップ版の機能です。非 macOS では、エディタはエラーを表示します。開発チームは執筆時点では Windows / Linux 向けデスクトップビルドを公開していません。
 :::
 
 ## 学習の流れ

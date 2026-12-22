@@ -10,7 +10,7 @@ part: リファレンス
 | 用語 | 説明 |
 |------|------|
 | sandbox | エージェントを隔離して実行する microVM 環境。独自ファイルシステムを持ち、共有した範囲だけがホストとつながる |
-| microVM | 軽量仮想マシン。ホストカーネルを共有する通常コンテナと違い、VM 境界で隔離される |
+| microVM | 軽量仮想マシン。ホストカーネルを共有する通常コンテナと違い、VM 境界がエージェントを隔離する |
 | `sbx` | Docker Sandboxes の CLI 本体。`docker sbx` というサブコマンドは存在しない |
 | sandboxd / daemon | ローカル sandbox を管理するデーモン。`sbx daemon start` で起動確認できる |
 | ワークスペース | エージェントが作業するディレクトリ。ホストからのマウント、clone mode、sandbox 内のみの3形態がある |
@@ -24,13 +24,13 @@ part: リファレンス
 | 起動プリセット | Locked Down / Balanced / Open の初期ルール選択。CLI の `sbx policy init` では allow-all / balanced / deny-all に対応 |
 | クレデンシャルインジェクション | 資格情報をシークレットストアに留めたまま、ホストプロキシが一致するリクエストにだけ鍵を差し込む方式 |
 | サービスシークレット | Kit が宣言するサービス（`anthropic`、`openai`、`github` 等）向けに保存する資格情報 |
-| シークレットストア | 資格情報を保管する場所。ローカル／クラウド／Web コンソールの3つは分離されている |
+| シークレットストア | 資格情報を保管する場所。`sbx` はローカル／クラウド／Web コンソールの3つを分離します |
 | Docker AI Models | プリペイド推論クレジットで Docker カタログのモデルを使う仕組み。`docker/inference` Kit で接続する |
 | 推論（inference） | モデルが次の一手を生成する処理。プロバイダーは Docker AI Models か自分の契約（BYO）を選ぶ |
 | TTL | クラウド sandbox の有効期限と、期限到達時の挙動（停止／再起動／削除）の設定 |
 | handoff (`sbx move`) | sandbox のファイルシステムを local ↔ cloud へ移動する操作。共有ディレクトリは対象外 |
 | MCP ゲートウェイ | sandbox 内のエージェントと MCP サーバーを仲介する仕組み。ローカル stdio サーバーはホスト権限で動く点に注意 |
 | AI Governance | 組織ポリシーを配布・管理するための仕組み。ネットワーク・マウント・MCP の上限ルールと監査を提供する |
-| ポリシープロファイル | 組織から配布され、sandbox 作成時に選べるポリシー一式。`sbx policy profile ls` で確認できる |
+| ポリシープロファイル | 組織の管理者が配布するポリシー一式。あなたは sandbox 作成時に選び、`sbx policy profile ls` で確認します |
 | 使い捨て sandbox | 1回の実行のために作成し、終了後に削除する sandbox。Quarto Editor PE の OpenCode パネルがこの形で実行ごとに sandbox を作る（第14章 例14-6） |
 | VM-web-sv | Quarto Editor PE の試験用ビルド環境。`sbx` の microVM 上で Web サーバーを動かし、`http://127.0.0.1:48173/` でローカル配信する（第14章 例14-6） |
