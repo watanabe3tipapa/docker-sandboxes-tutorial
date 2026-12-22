@@ -32,3 +32,5 @@ part: リファレンス
 | MCP ゲートウェイ | sandbox 内のエージェントと MCP サーバーを仲介する仕組み。ローカル stdio サーバーはホスト権限で動く点に注意 |
 | AI Governance | 組織ポリシーを配布・管理するための仕組み。ネットワーク・マウント・MCP の上限ルールと監査を提供する |
 | ポリシープロファイル | 組織から配布され、sandbox 作成時に選べるポリシー一式。`sbx policy profile ls` で確認できる |
+| 使い捨て sandbox | 1回の実行のために作成し、終了後に削除する sandbox。Quarto Editor PE の OpenCode パネルがこの形で実行ごとに sandbox を作る（第14章 例14-6） |
+| VM-web-sv | Quarto Editor PE の試験用ビルド環境。`sbx` の microVM 上で Web サーバーを動かし、`http://127.0.0.1:48173/` でローカル配信する（第14章 例14-6） |

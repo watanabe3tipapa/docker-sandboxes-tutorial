@@ -32,6 +32,11 @@ part: リファレンス
 - [Organization governance](https://docs.docker.com/ai-governance/organization/)
 - [`sbx policy` CLI リファレンス](https://docs.docker.com/reference/cli/sbx/policy/)
 
+## 応用例
+
+- [Quarto Editor PE（Web 版エディタ）](https://quarto-editor-pe.vercel.app/editor) — ローカル版デスクトップアプリ（Tauri）では `sbx` の microVM 内で OpenCode を実行するパネルと、VM-web-sv への試験デプロイを実装（第14章 例14-6）
+- [quarto-editor-pe リポジトリ](https://github.com/watanabe3tipapa/quarto-editor-pe) — `src-tauri/src/lib.rs`（`opencode_run` / `vm_web_sv_deploy`）、`server/quarto-api.js`（ローカル API、ポート3001）
+
 ## 仕様・ソース
 
 - [sandbox-kit-spec（Kit v3 の仕様と例）](https://github.com/docker/sandbox-kit-spec)

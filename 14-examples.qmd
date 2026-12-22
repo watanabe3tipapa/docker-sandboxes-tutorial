@@ -70,6 +70,64 @@ sbx run --name app claude .
 - 定期的なレビュー等の定型タスクはスケジュール実行で新しい sandbox ごとに実行します。結果は sandbox の外（Issue への投稿など）に保存させる設計にします。
 - Webhook トリガーでは関連する実行間で sandbox を共有できます。どちらの場合も「sandbox 内のファイルは実行終了時に消える」前提で、成果の保存先を先に決めてください。
 
+## 例14-6：Quarto Editor PE ローカル版における応用実装（OpenCode パネルと VM-web-sv）
+
+[Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) は、QMD / Markdown・コード・Mermaid 図を一つのノートで扱うローカルファーストの Quarto ワークスペースです。公開されている Web 版（PWA）に対して、ローカル版には次の形態があります。
+
+| 形態 | 実行の担い手 | sandbox との関係 |
+|------|--------------|------------------|
+| Web 版（Vercel などの静的公開） | ブラウザ内レンダリング（Markdown / Pyodide）にフォールバック | ローカル API も `sbx` も存在しないため、sandbox 連携はなし |
+| Web 版＋ローカル API（`npm run server`） | ローカルの Quarto API サーバー（`http://localhost:3001`）が Quarto CLI を実行し、Colab 連携も橋渡しする | ローカル実行であり、sandbox 連携そのものではない |
+| デスクトップ版（Tauri、macOS） | アプリ（Rust コマンド）が Quarto CLI を直接実行する | 下記の2つの応用実装を持つ |
+
+### 応用1：OpenCode パネルでの run ごとの使い捨て sandbox
+
+デスクトップ版の OpenCode パネルには「サンドボックスで実行する（Docker Sandboxes）」という選択肢があります。有効にすると、1回の実行ごとに専用の sandbox を作ってその中で `opencode run` を実行し、終了後に削除する設計です（実装はリポジトリの `src-tauri/src/lib.rs` の `opencode_run` コマンド）。
+
+1. `sbx` バイナリを探し（例: `/opt/homebrew/bin/sbx`、`~/.local/bin/sbx`）、実行ごとに `quarto-editor-pe-<ミリ秒>` という名前で sandbox を作成します。
+
+   ```bash
+   sbx --no-input create --name quarto-editor-pe-<millis> opencode <作業ディレクトリ>
+   ```
+
+2. 作成できたら、その sandbox 内で `opencode run` を実行します（plan / build モードや `--model` の指定はそのまま引き継ぎます）。
+
+   ```bash
+   sbx exec --no-progress -w <作業ディレクトリ> quarto-editor-pe-<millis> opencode run [--agent plan|build] [--model <model>] <プロンプト>
+   ```
+
+3. 終了・エラー・停止のどの経路でも、最後に `sbx --no-input rm --force <名前>` で sandbox を片付けます。使い捨てであることが、設定や作業状態を持ち越さない鍵です。
+4. `sbx` が見つからない、または作成に失敗した場合は、理由（作成エラーの先頭行）をパネルに表示したうえでホスト上の `opencode run` にフォールバックします。sandbox なしでも panel が使える一方、「sandbox で実行したつもりがホストで動いていた」という取り違えが起きないよう、表示を切り替える設計です。
+
+補足として、現在の文書を作業対象にする機能では、文書をホストの一時フォルダへ書き出してそこを作業ディレクトリにします。実行後にファイルを読み戻し、変更があれば差分プレビューで確認してから適用する流れです。モデル・モード・作業ディレクトリ・sandbox の有効/無効といった設定は端末内（`localStorage`）に保存され、次回パネルを開いたときに復元されます。
+
+::: {.callout-warning}
+ローカルモデル（Ollama / MLX 等）は sandbox の VM 内からは届かないため、パネルではホスト実行への切り替えが案内されます。「VM 内ではホストの localhost サービスに届かない」という制約は、sandbox を使う際の一般的な注意点でもあります。また認証情報は VM 内のファイルには保存せずホスト側で注入する設計と案内されており、事前に `sbx login` と `sbx policy init balanced` が必要です。
+:::
+
+### 応用2：VM-web-sv — microVM 上の試験用 Web サーバーへのデプロイ
+
+デスクトップ版のデプロイメニューには、Docker Sandboxes 上の Web サーバー **VM-web-sv** を選ぶ試験用の環境があります（実装は同じく `src-tauri/src/lib.rs` の `vm_web_sv_deploy` コマンド）。外部へは公開せず、自分の Mac の中だけで「microVM 内でビルドして配信する」流れを試すためのものです。
+
+1. `~/vm-web-sv` をワークスペースとして sandbox **VM-web-sv** を作成します（無ければ初回デプロイ時に自動作成）。
+2. VM 内に Python3 が無ければ、`sbx exec` 経由で apt により導入します。
+3. エディタがプロジェクトを HTML 化し、成果物を `~/vm-web-sv/site/` へ書き出します（パスは通常コンポーネントのみを許可する検証付き）。既定のビルドは `site/` → `dist/` のコピーですが、プロジェクトに `vm-build.sh` を含めると VM 内でそちらを実行します（例：Quarto CLI でレンダリングする手順を書く）。
+4. VM 内で `python3 -m http.server 8000 --directory dist` を起動し、`sbx port publish VM-web-sv 48173:8000` で公開して `http://127.0.0.1:48173/` で確認します。
+
+::: {.callout-note}
+sandbox を停止すると Web サーバーも止まります（再デプロイか、再起動で復旧）。sandbox を削除すると VM 内の Python3 も消え、次回デプロイで再導入されます。「停止≠削除でファイルが残る」という第3章のライフサイクルが、そのまま効いています。
+:::
+
+### ローカル API 版（Web 版＋`npm run server`）の位置づけ
+
+Web 版でも、本物の Quarto CLI レンダリングや Colab 連携を使いたい場合は、ローカルで `npm run server`（`server/quarto-api.js`、ポート3001）を起動します。`POST /api/render` がローカルの Quarto CLI でレンダリングし、`/api/colab/*` が `google-colab-cli` の子プロセス起動を橋渡しします。CORS は localhost と Tauri オリジンに限定され、静的公開環境（Vercel 等）にはこのサーバーが存在しないためブラウザ内レンダリングにフォールバックします。
+
+つまり同じエディタでも、(1) ブラウザ内、(2) ローカルプロセス、(3) microVM 内、と「実行場所の境界」を切り替えられるのがローカル版の応用実装の要点であり、本チュートリアルの sandbox の考え方（共有範囲と実行場所を明示的に選ぶ）をそのまま体現しています。デスクトップ版のビルド方法や各機能の詳細は、[Quarto Editor PE](https://quarto-editor-pe.vercel.app/editor) と [リポジトリ](https://github.com/watanabe3tipapa/quarto-editor-pe)（`src-tauri/src/lib.rs`、`server/quarto-api.js`）を参照してください。
+
+::: {.callout-note}
+OpenCode パネルと VM-web-sv は macOS デスクトップ版の機能です（非 macOS では「デスクトップ版でのみ利用できます」というエラーになります）。Windows / Linux 向けデスクトップビルドは執筆時点では公開されていません。
+:::
+
 ## 学習の流れ
 
 1. 読む — 自分の用途に近い例を1つ選ぶ
@@ -81,5 +139,6 @@ sbx run --name app claude .
 - 現実の構成は「clone mode × ポリシー × シークレット注入」の組み合わせで決まる
 - Compose や Dockerfile は sandbox の定義ではなく、対照・併用例として扱う
 - クラウドの継続実行や自動化では、課金・TTL・成果の保存先を先に設計する
+- アプリケーションへの組み込みでは「run ごとに使い捨て sandbox」や「microVM 内ビルド・配信」のように、実行場所の境界を機能ごとに選ぶ設計が現実の応用例として存在する（例14-6）
 
 以上で本チュートリアルの章は一通りです。用語は [用語集](glossary.qmd)、出典は [参考文献](references.qmd) を参照してください。
