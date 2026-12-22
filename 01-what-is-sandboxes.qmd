@@ -21,19 +21,28 @@ part: 入門編
 Docker Sandboxes は、この作業を **軽量VM（microVM）で隔離する sandbox** の中で実行します。各 sandbox は独自のファイルシステムを持ち、エージェントがインストールしたツールも sandbox の中だけに閉じ込めます。一方、あなたが共有したプロジェクトディレクトリはあなたのエディタと同じファイルとして見えるため、あなたは変更をその場で確認します。
 
 ```{mermaid}
+%%{init: {"theme": "base", "themeVariables": {"background": "#ffffff", "primaryColor": "#eef4fb", "primaryTextColor": "#1f2328", "primaryBorderColor": "#0869c7", "secondaryColor": "#f6f8fa", "tertiaryColor": "#ffffff", "lineColor": "#656d76", "textColor": "#1f2328", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f6f8fa", "clusterBorder": "#9db8d2"}}}%%
 flowchart LR
+  classDef hostNode fill:#eef4fb,stroke:#0869c7,stroke-width:1.5px,color:#1f2328
+  classDef vmNode fill:#e8f6ec,stroke:#1a7f37,stroke-width:1.5px,color:#1f2328
+  classDef extNode fill:#fff8e5,stroke:#9a6700,stroke-width:1.5px,color:#1f2328
+  classDef hostBox fill:#f6f8fa,stroke:#9db8d2,color:#1f2328
+  classDef vmBox fill:#f2faf4,stroke:#7fb98e,color:#1f2328
   subgraph Host["あなたのコンピュータ"]
-    A["エディタ / ホストのファイル"]
-    CLI["sbx CLI / Web コンソール"]
-    P["ホストプロキシ<br/>ネットワークポリシー・資格情報注入"]
+    A["エディタ / ホストのファイル"]:::hostNode
+    CLI["sbx CLI / Web コンソール"]:::hostNode
+    P["ホストプロキシ<br/>ネットワークポリシー・資格情報注入"]:::hostNode
   end
   subgraph VM["microVM（sandbox）"]
-    AG["コーディングエージェント"]
-    FS["sandbox 内ファイルシステム"]
+    AG["コーディングエージェント"]:::vmNode
+    FS["sandbox 内ファイルシステム"]:::vmNode
   end
+  Net["外部サービス"]:::extNode
+  class Host hostBox
+  class VM vmBox
   CLI --> AG
   A <-->|共有したディレクトリだけ| AG
-  AG -->|外向き接続はプロキシ経由| P --> Net["外部サービス"]
+  AG -->|外向き接続はプロキシ経由| P --> Net
   AG --- FS
 ```
 
