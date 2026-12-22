@@ -1,0 +1,16 @@
+# sandbox の「隣に置く」ホスト側サービスの例（第14章で解説）
+#
+# 注意: これは sbx の定義ファイルではありません。
+# sandbox 自体は `sbx run` で起動し、環境は Kit で定義します（第11章）。
+# この Compose は、例えばテストランナーのようにホスト側で動かしたい
+# 補助サービスを sandbox と併用する際の置き方の例です。
+services:
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    # 共有したいディレクトリだけをマウントする（sandboxのワークスペースとは別物）
+    volumes:
+      - ./workspace:/workspace
+    environment:
+      - DOCKER_SANDBOX=1

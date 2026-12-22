@@ -1,0 +1,8 @@
+/_site/
+/.quarto/
+PLAN/
+*.html~
+.DS_Store
+__pycache__/
+
+**/*.quarto_ipynb

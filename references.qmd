@@ -1,0 +1,44 @@
+---
+pagetitle: "参考文献"
+part: リファレンス
+---
+
+# 参考文献
+
+本チュートリアルは Docker 公式ドキュメントを一次情報として書いています。コマンドの正確な仕様は、バージョンにより変わる可能性があるため各公式ページと `sbx <command> --help` の併用を推奨します。
+
+## Docker Sandboxes 公式ドキュメント
+
+- [Docker Sandboxes トップ](https://docs.docker.com/sandboxes/)
+- [Get started with Docker Sandboxes](https://docs.docker.com/sandboxes/get-started/)
+- [Install Docker Sandboxes（`sbx` CLI）](https://docs.docker.com/sandboxes-cli/install/)
+- [Workspaces and files](https://docs.docker.com/sandboxes/workspaces/)
+- [Sandbox lifecycle](https://docs.docker.com/sandboxes/lifecycle/)
+- [Local and cloud sandboxes](https://docs.docker.com/sandboxes/local-and-cloud/)
+- [Models and inference](https://docs.docker.com/sandboxes/models/)
+- [Credentials and secrets](https://docs.docker.com/sandboxes/credentials/)
+- [Outbound network access](https://docs.docker.com/sandboxes/network-access/)
+- [Security model](https://docs.docker.com/sandboxes/security/)
+- [Kits](https://docs.docker.com/sandboxes/kits/)
+- [Docker Sandboxes CLI](https://docs.docker.com/sandboxes-cli/)
+- [Docker Sandboxes web console](https://docs.docker.com/sandboxes-web/)
+- [Docker Sandboxes SDK / REST API](https://docs.docker.com/sandboxes-api/)
+- [Docker Sandboxes learning path](https://docs.docker.com/learn/paths/get-started-with-docker-sandboxes/)
+
+## ガバナンス
+
+- [AI governance トップ](https://docs.docker.com/ai-governance/)
+- [Local policy](https://docs.docker.com/ai-governance/local/)
+- [Organization governance](https://docs.docker.com/ai-governance/organization/)
+- [`sbx policy` CLI リファレンス](https://docs.docker.com/reference/cli/sbx/policy/)
+
+## 仕様・ソース
+
+- [sandbox-kit-spec（Kit v3 の仕様と例）](https://github.com/docker/sandbox-kit-spec)
+- [docker/sandbox-sdk（SDK の Issue トラッカー）](https://github.com/docker/sandbox-sdk/issues)
+- [docker/sbx-releases（リリース成果物）](https://github.com/docker/sbx-releases/releases)
+
+## 本サイトのビルド環境
+
+- [Quarto](https://quarto.org/) 1.11 以降
+- GitHub Pages（`main` への push で `.github/workflows/publish.yml` が `quarto render` を実行）

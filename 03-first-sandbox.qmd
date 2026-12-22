@@ -1,0 +1,107 @@
+---
+pagetitle: "はじめての Sandbox"
+part: 基本操作
+---
+
+# はじめての Sandbox
+
+::: {.callout-note}
+## この章で学ぶこと
+
+- `sbx run` / `sbx create` でローカル sandbox を起動・作成する
+- モデルプロバイダーの選び方（Docker AI Models と自分のAPIキー）
+- 切断・再接続・停止・削除のライフサイクル
+- sandbox を消しても残るもの／消えるものの区別
+:::
+
+## 概要
+
+この章では、プロジェクトディレクトリでコーディングエージェントを起動し、作業して、きれいに片付けるところまでを一通り体験します。例として Claude Code を使いますが、`codex` や `opencode` など多くのエージェントで手順は同じです。
+
+## エージェントを起動する
+
+プロジェクトのディレクトリ（カレントディレクトリがデフォルトで共有されます）に移動して実行します。
+
+Docker AI Models を使う場合（推論クレジットが必要。第7章参照）:
+
+```bash
+sbx run --name first-local --kit docker/inference claude
+```
+
+自分の Anthropic API キーを使う場合。先にキーをシークレットとして保存し、プロキシがエージェントの代わりに注入します（エージェントはキーそのものを読みません）。
+
+```bash
+sbx secret set anthropic
+sbx run --name first-local claude
+```
+
+Claude のサブスクリプションでログインする方法もあります。その場合は起動してからエージェント側の `/login` プロンプトでサインインします。
+
+起動時のネットワークポリシー選択を求められたら、**Balanced** を選ぶのが無難です。エージェントのプロンプトが表示されれば、あなたは sandbox の中に入っています。ここでエージェントにインストールさせたツールも、編集したファイルのうち共有ディレクトリ外の作業も、すべて sandbox の中に閉じます。
+
+::: {.callout-warning}
+共有したプロジェクトディレクトリはエージェントから読み書き可能です。`.env` のような秘密ファイルを含むディレクトリは共有しないでください。第4章と第10章で詳しく扱います。
+:::
+
+## まず「shell」エージェントで仕組みだけ確認する
+
+モデルを一切呼ばずに sandbox の起動・共有・片付けだけ検証したい場合は、`shell` エージェントが便利です。アタッチせずに作成だけする場合は `sbx create` を使います。
+
+```bash
+sbx create --name my-sandbox shell .
+sbx ls
+sbx exec my-sandbox echo hello-from-sandbox
+sbx stop my-sandbox
+sbx rm my-sandbox
+```
+
+`sbx rm` は対話端末では確認を求めます。スクリプトなど非対話環境では `--force` が必要です（`stdin is not a terminal` とエラーになります）。
+
+```bash
+sbx rm --force my-sandbox
+```
+
+## ライフサイクル：切断・停止・削除
+
+- **切断する** — ターミナルを閉じても接続が切れるだけです。sandbox が動き続けていれば、エージェントは作業を続けられます。
+- **戻ってくる** — 同じ名前で再実行すると既存の sandbox に再接続します。
+
+  ```bash
+  sbx run --name first-local
+  ```
+
+- **停止する** — `sbx stop` で止めても、ファイルやインストールしたツールは残ります。再開時に `sbx run --name ...` で戻れます。
+- **削除する** — `sbx rm` は sandbox 自身のファイルシステムを消します。共有していたプロジェクトディレクトリはホストに残り、エージェントの変更もそのまま残ります。
+
+ローカル sandbox に有効期限（TTL）はありません。最後のセッションが終わると通常は停止しますが、バックグラウンドで動かし続けることもできます。クラウド sandbox の TTL や期限切れの扱いは [第6章](06-local-and-cloud.qmd) を参照してください。
+
+## 作業場所によって残り方が変わる
+
+| 作業場所 | `sbx rm` 後に残るもの |
+|----------|----------------------|
+| ホストから共有（マウント）したディレクトリ | ホストにそのまま残る（エージェントの変更を含む） |
+| clone mode のプライベートコピー | sandbox 削除前にコミットしてホスト側へ fetch、またはリモートへ push したものだけ残る |
+| sandbox 内のファイルシステム | 削除で消える。必要なら削除前に `sbx cp` でコピーするか push する |
+
+詳細は [第4章](04-workspaces.qmd) で扱います。
+
+## 状態を確認する
+
+```bash
+sbx ls                 # 一覧（AGENT / STATUS / WORKSPACE が分かる）
+sbx inspect first-local # 詳細（Kit、イメージ、ワークスペース、マウント、プロキシなど）
+```
+
+## 学習の流れ
+
+1. 読む — run / create / stop / rm の違いをつかむ
+2. 手元で動かす — `shell` エージェントで起動〜削除までを一度通す
+3. 演習で確かめる — [第13章](13-exercises.qmd) の第3章の問題
+
+## まとめ
+
+- `sbx run` は作成してアタッチし、`sbx create` は作成だけして離れる。`--name` を付ければ再接続用の名前が付く
+- 切断≠停止≠削除。停止しても sandbox の中身は残り、削除すると sandbox 内のファイルだけが消える
+- モデルは Docker AI Models（`--kit docker/inference`）か、自分のプロバイダーキーを `sbx secret set` で注入するかの二択
+
+次は [ワークスペースとファイル](04-workspaces.qmd) で、共有の仕方を深掘りします。

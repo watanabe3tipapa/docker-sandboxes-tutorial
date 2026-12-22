@@ -1,0 +1,103 @@
+---
+pagetitle: "CLI 入門"
+part: 基本操作
+---
+
+# CLI 入門
+
+::: {.callout-note}
+## この章で学ぶこと
+
+- `sbx` コマンドの全体像（sandbox / 管理 / 実験的の3分類）
+- 起動・管理でよく使うサブコマンドとフラグ
+- `--cloud` フラグによるクラウドへのディスパッチ
+:::
+
+## 概要
+
+この章では、個別の話題に入る前に `sbx` CLI の地図を頭に入れます。何か困ったときは `sbx <command> --help` が最も正確な情報源です。以下の分類は `sbx --help` の表示に対応しています。
+
+## sandbox コマンド（日常運用）
+
+| コマンド | 用途 |
+|----------|------|
+| `sbx run AGENT [PATH...]` | sandbox を作成（なければ）してエージェントを実行。引数なしで起動済み sandbox に再接続 |
+| `sbx create AGENT [PATH...]` | アタッチせずに sandbox のみ作成 |
+| `sbx ls` | sandbox 一覧 |
+| `sbx exec SANDBOX CMD...` | 起動中（停止中なら起動して）sandbox 内でコマンド実行 |
+| `sbx cp SRC DST` | ホスト ↔ sandbox 間のファイルコピー |
+| `sbx inspect SANDBOX` | Kit・イメージ・ワークスペース・マウント・プロキシ等の詳細 |
+| `sbx attach SANDBOX` | クラウド sandbox にアタッチ（停止中なら起動してから） |
+| `sbx stop SANDBOX...` | 停止（削除はしない） |
+| `sbx rm SANDBOX...` | sandbox を削除。非対話環境では `--force` が必要 |
+| `sbx prune` | 停止中の sandbox をすべて削除 |
+| `sbx move SANDBOX` | local ↔ cloud へファイルシステムを移動 |
+| `sbx port` | 公開ポートの管理 |
+| `sbx ttl` | クラウド sandbox の TTL 表示・延長 |
+
+`run` と `create` の使い分けはシンプルです。対話的に作業を始めるなら `run`、後でアタッチする前提で作っておく／自動化の足場を作るなら `create`（または `run --detach`）です。
+
+## よく使うフラグ
+
+| フラグ | 意味 |
+|--------|------|
+| `--name NAME` | sandbox 名を付ける／既存を名前で再利用する |
+| `--kit REF` | Kit（ミックスイン）を追加する。例: `--kit docker/inference` |
+| `--detach` / `-d` | 対話セッションを開かず ID を表示して終了（スクリプト向け） |
+| `--template TAG` | 保存したテンプレートから起動 |
+| `--cloud` | 対象をクラウド（Docker Cloud Sandboxes API）にする |
+| `--type included` | クラウドの included サイズで作成（sbx + 等のプラン）|
+
+エージェント名として第1引数に指定できる組み込みワークロードは、バージョンにより `claude`、`codex`、`copilot`、`cursor`、`devin`、`docker-agent`、`droid`、`kiro`、`opencode`、`shell` などです。`sbx create --help` の最新一覧を確認してください。
+
+## 管理コマンド（環境全体）
+
+| コマンド | 用途 |
+|----------|------|
+| `sbx daemon` | sandboxd デーモンの管理（`sbx daemon start` など） |
+| `sbx diagnose` | インストール診断（第2章） |
+| `sbx policy` | ネットワークポリシー（第9〜10章） |
+| `sbx secret` | シークレット管理（第8章） |
+| `sbx settings` | Docker Sandboxes の設定 |
+| `sbx template` | テンプレート（保存した sandbox スナップショット）の管理 |
+| `sbx mcp` | MCP サーバーの管理 |
+| `sbx volume` | 永続ボリュームの管理 |
+| `sbx df` | ランタイムのディスク使用量 |
+| `sbx tui` | 対話式ダッシュボード |
+| `sbx reset` | すべての sandbox と状態をリセット |
+
+::: {.callout-warning}
+`sbx reset` はすべての sandbox と状態を消します。復旧できない操作なので、通常の片付けでは `sbx rm` を使ってください。
+:::
+
+## 実験的コマンド
+
+`sbx env`（`sbxenv.yaml` による宣言的管理）、`sbx kit`（Kit 成果物の管理、第11章）、`sbx setup`（ホスト構成の検出と準備）は **Experimental** で、将来変更・削除される可能性があります。チュートリアルのサンプルとして使う場合は、その旨を明記します。
+
+## `--cloud` ディスパッチ
+
+同じコマンドで場所を切り替えられます。クラウド版は Docker Cloud Sandboxes API にディスパッチされ、対応する verb が増えています。`sbx --cloud --help` で対象コマンドを確認してください。
+
+```bash
+sbx --cloud ls
+sbx --cloud run --name first-cloud --kit docker/inference claude
+sbx --cloud attach first-cloud
+sbx --cloud stop first-cloud
+sbx --cloud secret set anthropic
+```
+
+クラウド sandbox にはホストのワークスペースをマウントできない点など、ローカルとの違いは一部のコマンドで意味が変わります。詳細は [第6章](06-local-and-cloud.qmd) を参照してください。
+
+## 学習の流れ
+
+1. 読む — 3分類と日常コマンドの表を眺める
+2. 手元で動かす — `sbx --help` と `sbx run --help` を開き、表と突き合わせる
+3. 演習で確かめる — [第13章](13-exercises.qmd) の第5章の問題
+
+## まとめ
+
+- 日常運用は `run` / `create` / `ls` / `exec` / `stop` / `rm` が中心
+- 環境設定は `policy` / `secret` / `settings` / `daemon`、`--cloud` でクラウドへ切り替える
+- 実験的コマンドは将来変更されうるものとして扱い、`--help` で裏を取る習慣を付ける
+
+次は [ローカルとクラウド](06-local-and-cloud.qmd) で、実行場所の選び方を扱います。

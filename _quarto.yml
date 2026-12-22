@@ -1,0 +1,123 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Docker Sandboxes Tutorial"
+  site-url: https://watanabe3tipapa.github.io/docker-sandboxes-tutorial/
+  repo-url: https://github.com/watanabe3tipapa/docker-sandboxes-tutorial
+  repo-actions: [edit, issue]
+  page-navigation: true
+  back-to-top-navigation: true
+  navbar:
+    background: primary
+    search: true
+    left:
+      - text: "はじめる"
+        href: index.qmd
+      - text: "入門編"
+        menu:
+          - text: "Docker Sandboxes とは"
+            href: 01-what-is-sandboxes.qmd
+          - text: "インストールと準備"
+            href: 02-setup.qmd
+      - text: "基本操作"
+        menu:
+          - text: "はじめての Sandbox"
+            href: 03-first-sandbox.qmd
+          - text: "ワークスペースとファイル"
+            href: 04-workspaces.qmd
+          - text: "CLI 入門"
+            href: 05-cli-basics.qmd
+      - text: "実行環境"
+        menu:
+          - text: "ローカルとクラウド"
+            href: 06-local-and-cloud.qmd
+          - text: "モデルと推論"
+            href: 07-models.qmd
+      - text: "セキュリティ"
+        menu:
+          - text: "認証情報とシークレット"
+            href: 08-credentials.qmd
+          - text: "ネットワークアクセス"
+            href: 09-network.qmd
+          - text: "セキュリティモデルとガバナンス"
+            href: 10-security.qmd
+      - text: "応用編"
+        menu:
+          - text: "Kits"
+            href: 11-kits.qmd
+          - text: "API / SDK"
+            href: 12-api-sdk.qmd
+      - text: "実践"
+        menu:
+          - text: "演習問題"
+            href: 13-exercises.qmd
+          - text: "具体例集"
+            href: 14-examples.qmd
+    right:
+      - icon: github
+        href: https://github.com/watanabe3tipapa/docker-sandboxes-tutorial
+        aria-label: GitHub
+  sidebar:
+    style: floating
+    collapse-level: 1
+    contents:
+      - section: "入門編"
+        contents:
+          - 01-what-is-sandboxes.qmd
+          - 02-setup.qmd
+      - section: "基本操作"
+        contents:
+          - 03-first-sandbox.qmd
+          - 04-workspaces.qmd
+          - 05-cli-basics.qmd
+      - section: "実行環境"
+        contents:
+          - 06-local-and-cloud.qmd
+          - 07-models.qmd
+      - section: "セキュリティ"
+        contents:
+          - 08-credentials.qmd
+          - 09-network.qmd
+          - 10-security.qmd
+      - section: "応用編"
+        contents:
+          - 11-kits.qmd
+          - 12-api-sdk.qmd
+      - section: "実践"
+        contents:
+          - 13-exercises.qmd
+          - 14-examples.qmd
+      - section: "リファレンス"
+        contents:
+          - glossary.qmd
+          - references.qmd
+  page-footer:
+    left: "Docker Sandboxes Tutorial Contributors"
+    right:
+      - icon: github
+        href: https://github.com/watanabe3tipapa/docker-sandboxes-tutorial
+        aria-label: GitHub
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles/custom.scss
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    lang: ja
+    fig-responsive: true
+    include-in-header:
+      text: |
+        <meta name="description" content="Docker Sandboxes の日本語入門チュートリアル。コーディングエージェントを隔離して安全に動かす方法を、順を追って学べます。">
+        <meta property="og:title" content="Docker Sandboxes Tutorial">
+        <meta property="og:description" content="Docker Sandboxes の日本語入門チュートリアル">
+        <meta property="og:type" content="website">
+
+execute:
+  freeze: auto

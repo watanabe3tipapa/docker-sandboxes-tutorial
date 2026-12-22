@@ -1,0 +1,85 @@
+---
+pagetitle: "具体例集"
+part: 実践
+---
+
+# 具体例集
+
+ユースケース別の具体例です。いずれも前章までの仕組みの組み合わせで、設定ファイルの例は `examples/` ディレクトリにも置いています。
+
+## 例14-1：プライベートリポジトリの変更をレビューしてから取り込む
+
+エージェントにいきなり作業ツリーを書き換えさせたくない場合は、clone mode で起動します。
+
+```bash
+# clone mode は作成時に --clone を付けて指定します（v0.57 で確認した形）
+sbx run --name review-work --clone claude /path/to/repo
+# アタッチせず作成だけなら:
+sbx create --clone claude .
+```
+
+- エージェントはプライベートコピーを編集し、ホストのリポジトリは読み取り専用です。
+- エージェントのコミットは、ホスト側に `sandbox-<name>` という名前の Git リモートとしてアクセスできます。成果はクローン側でコミットし、ホストで `git fetch sandbox-review-work` して取り込むか、クローン側からリモートへ push します。
+- sandbox を消す前に取り込みを済ませてください。GitHub への push にはサービスシークレットで資格情報を注入します（第8章）。
+
+::: {.callout-note}
+`--clone` は sandbox 作成時にだけ有効です（既存 sandbox への再アタッチ時は no-op）。詳細は公式の [clone mode](https://docs.docker.com/sandboxes-cli/usage/#clone-mode) 手順も参照してください。
+:::
+
+## 例14-2：ネットワークを絞った CI 用 sandbox
+
+原則は「deny-all から必要な宛先だけ許可」です。
+
+```bash
+sbx policy init deny-all
+sbx policy allow network registry-1.docker.io:443
+sbx policy allow network github.com:443
+sbx policy ls
+```
+
+- 実行前に効いているルールを `sbx policy ls` で確認し、実行ログは `sbx policy log` で追います。
+- リポジトリ内では `examples/policies/example-policy.sh` に、balanced 起点の許可追加の形で手順例を置いています。用途に合わせて起点（balanced / deny-all）を選んでください。
+
+## 例14-3：Docker AI Models でチーム共通の実行環境を使う
+
+各メンバーがプロバイダー契約を個別に持たなくて済む構成です。
+
+```bash
+sbx run --name team-sandbox --kit docker/inference claude
+```
+
+- 推論クレジットの残高はアカウント単位で、ローカル／クラウド共通です（第7章）。
+- チームの作法（使うツールや指示ファイル）は Kit / kit set として公開し、同じ名前で共有します（第11章）。`sbx kit validate` で検証してから配布してください。
+
+## 例14-4：ホスト側の補助サービスと sandbox を併用する
+
+sandbox の中に閉じず、ホスト側でテストランナー等の補助サービスを動かしたい場合は、通常のコンテナやプロセスとして併用します。`examples/docker-compose.sandbox.yml` はその置き方の例であり、**sbx の定義ファイルではありません**。sandbox 本体は `sbx run` で起動し、環境は Kit で定義してください。
+
+```bash
+# ホスト側サービス（例）
+docker compose -f examples/docker-compose.sandbox.yml up &
+# sandbox 本体
+sbx run --name app claude .
+```
+
+`examples/Dockerfile.agent` も「通常コンテナとの対照」として置いているもので、Kit の定義ではありません。この違いを混同しないことが重要です（第11章）。
+
+## 例14-5：クラウドで継続実行し、スケジュールで定期レビューする
+
+- 長い作業はクラウド sandbox に任せ、切断後も動かし続けます（TTL と課金に注意。第6章）。
+- 定期的なレビュー等の定型タスクはスケジュール実行で新しい sandbox ごとに実行します。結果は sandbox の外（Issue への投稿など）に保存させる設計にします。
+- Webhook トリガーでは関連する実行間で sandbox を共有できます。どちらの場合も「sandbox 内のファイルは実行終了時に消える」前提で、成果の保存先を先に決めてください。
+
+## 学習の流れ
+
+1. 読む — 自分の用途に近い例を1つ選ぶ
+2. 手元で動かす — 例の手順を通し、`sbx policy ls` や `sbx inspect` で状態を観察する
+3. 演習で確かめる — [演習問題](13-exercises.qmd) の総仕上げ（問題13-1）
+
+## まとめ
+
+- 現実の構成は「clone mode × ポリシー × シークレット注入」の組み合わせで決まる
+- Compose や Dockerfile は sandbox の定義ではなく、対照・併用例として扱う
+- クラウドの継続実行や自動化では、課金・TTL・成果の保存先を先に設計する
+
+以上で本チュートリアルの章は一通りです。用語は [用語集](glossary.qmd)、出典は [参考文献](references.qmd) を参照してください。

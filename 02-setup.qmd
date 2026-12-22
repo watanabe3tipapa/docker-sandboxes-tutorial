@@ -1,0 +1,131 @@
+---
+pagetitle: "インストールと準備"
+part: 入門編
+---
+
+# インストールと準備
+
+::: {.callout-note}
+## この章で学ぶこと
+
+- `sbx` CLI の導入方法（macOS / Windows / Linux）
+- `sbx login` によるサインイン
+- `sbx diagnose` での動作確認と、よくある初期エラーへの対処
+:::
+
+## 概要
+
+Docker Sandboxes の中心は `sbx` CLI です。注意点として、**Docker Desktop や Docker Engine は前提ではありません**。特に `docker sbx` というサブコマンドは存在せず、CLI はあくまで単体の `sbx` です。ローカル sandbox を動かすには OS 側の仮想化機能が必要で、クラウド sandbox には不要です。
+
+## 動作要件
+
+| OS | 要件 |
+|----|------|
+| macOS | macOS Sonoma 14 以降、Apple silicon |
+| Windows | Windows 11、64bit Intel/AMD、ローカル実行には Windows Hypervisor Platform |
+| Linux | Ubuntu 24.04 以降。ローカル実行には KVM ハードウェア仮想化が有効で、ユーザーが `kvm` グループに属すること |
+
+組織のファイアウォールやプロキシ配下では、`login.docker.com`、`hub.docker.com`、`api.docker.com`、`registry-1.docker.io`、`auth.docker.io`、`api.sandboxes-cloud.docker.com` などを許可する必要があります（公式のインストール手順に全ドメインの一覧があります）。
+
+## インストール
+
+### macOS（Homebrew）
+
+```bash
+brew trust docker/tap
+brew install docker/tap/sbx
+```
+
+### Windows（winget）
+
+```powershell
+winget install -h Docker.sbx
+```
+
+ローカル sandbox を使う場合は、管理者 PowerShell で Windows Hypervisor Platform を有効化します。
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All
+```
+
+### Linux（Ubuntu）
+
+Docker Engine と一緒に導入する方法と、`sbx` だけを入れる方法があります。
+
+```bash
+# Docker Engine と一緒にインストール
+curl -fsSL https://get.docker.com | sudo SBX=1 sh
+
+# sbx だけをインストール（Docker Engine なし）
+curl -fsSL https://get.docker.com | sudo REPO_ONLY=1 sh
+sudo apt install docker-sbx
+```
+
+::: {.callout-warning}
+Linux Mint や Pop!_OS のような Ubuntu 派生ディストリビューションは公式にテストされておらず、利便スクリプトが誤ったリポジトリを設定する場合があります。
+:::
+
+ほかのOSや手動インストールは、公式の [Install Docker Sandboxes](https://docs.docker.com/sandboxes-cli/install/) を参照してください。
+
+## サインインと動作確認
+
+インストールできたら、ブラウザでサインインします。
+
+```bash
+sbx login
+sbx version
+```
+
+次に診断コマンドで環境を確認します。
+
+```bash
+sbx diagnose
+```
+
+`sbx diagnose` は CLI バイナリの場所、daemon への接続、仮想化サポート、ディスク容量などをチェックします。daemon が動いていない場合は以下で起動できます。
+
+```bash
+sbx daemon start
+sbx ls
+```
+
+`sbx ls` は既存の sandbox の一覧です。最初は何も表示されなければ正常です。
+
+## 最初につまずきやすい点：ネットワークポリシーの初期化
+
+まっさらな環境で sandbox を作ろうとすると、次のようなエラーで止まることがあります。
+
+```console
+error: global network policy has not been initialized
+  try: sbx policy init <allow-all|balanced|deny-all>
+```
+
+これはバグではなく、sandbox の外向きネットワークの初期ルールを決めていないためです。開発用途では次が推奨です。
+
+```bash
+sbx policy init balanced
+```
+
+- `allow-all` — すべての外向き接続を許可
+- `balanced` — AI サービスやパッケージレジストリなど、一般的な開発宛先を許可（推奨）
+- `deny-all` — すべて拒否し、必要な宛先だけ個別に追加
+
+なお対話的な `sbx run` では、CLI がプリセット選択を尋ねる場合があります（Locked Down / Balanced / Open）。ポリシーの仕組み自体は [第9章](09-network.qmd) で詳しく扱います。
+
+## 学習の流れ
+
+1. 読む — 要件とインストール方法を確認する
+2. 手元で動かす — `sbx version` と `sbx diagnose` が通る状態にする
+3. 演習で確かめる — [第13章](13-exercises.qmd) の第2章の問題
+
+::: {.callout-tip}
+この章の作業はホスト側の準備だけです。以後の章のコマンドは、すべてこの状態から実行できます。
+:::
+
+## まとめ
+
+- CLI は `docker sbx` ではなく単体の `sbx`。Docker Desktop / Engine は必須ではない
+- `sbx login` と `sbx diagnose` でサインイン状態と環境を検証する
+- 初回の sandbox 作成前に `sbx policy init balanced` が必要になる場合がある
+
+次は [はじめての Sandbox](03-first-sandbox.qmd) で、実際にエージェントを起動します。

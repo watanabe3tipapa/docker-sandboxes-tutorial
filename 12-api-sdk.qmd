@@ -1,0 +1,90 @@
+---
+pagetitle: "API / SDK"
+part: 応用編
+---
+
+# API / SDK
+
+::: {.callout-note}
+## この章で学ぶこと
+
+- Go SDK / TypeScript SDK / REST API の3経路
+- SDK の最小例（作成 → コマンド実行 → 削除）
+- API の実験的ステータスと注意点
+:::
+
+## 概要
+
+「ある処理を sandbox の中で隔離して実行したい」を、アプリケーション側のコードから行うための経路が用意されています。公式の [Docker Sandboxes SDK](https://docs.docker.com/sandboxes-api/) には **Go SDK**、**TypeScript SDK**、そして **REST API** があります。Python 向けの公式 SDK は（この執筆時点では）提供されておらず、Python から使う場合は REST API 経路の検討が必要です。
+
+::: {.callout-warning}
+SDK / REST API は実験的（Experimental）です。機能・インターフェース・挙動が将来変更される可能性があります。問題点は [Docker Sandboxes SDK の Issue トラッカー](https://github.com/docker/sandbox-sdk/issues) で追跡されます。
+:::
+
+## Go SDK の最小例
+
+ローカル sandbox を作成し、`echo` を実行して、終了時に削除する例です。
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+
+    sandbox "github.com/docker/sandbox-sdk/go"
+)
+
+func main() {
+    ctx := context.Background()
+
+    box, _ := sandbox.CreateSandbox(ctx)
+    defer box.Delete(ctx)
+
+    out, _ := box.Command("echo", "hello world").CombinedOutput(ctx)
+    fmt.Println(string(out))
+}
+```
+
+## TypeScript SDK の最小例
+
+```typescript
+import { Client } from "@docker/sandbox-sdk";
+
+const client = Client.local();
+
+await using sandbox = await client.sandboxes.create();
+
+const { stdout } = await sandbox.execFile("echo", ["hello world"]);
+process.stdout.write(stdout);
+```
+
+どちらも「ローカル sandbox を作り、コマンドを実行し、出力を表示し、片付ける」という流れは CLI の `create` → `exec` → `rm` に対応しています。
+
+## REST API
+
+HTTP API 経由でも sandbox の作成・コマンド実行・削除ができます。SDK が使えない言語や、既存のサービスから sandbox を呼び出したい場合の経路です。手順（sandbox を作る → コマンドを実行する → クリーンアップする）の詳細は公式の [Get started with the REST API](https://docs.docker.com/sandboxes-api/http-api/get-started/) を参照してください。
+
+## 使い分けの目安
+
+| 経路 | 向いているケース |
+|------|------------------|
+| Go SDK | Go で書かれたツールやサービスに sandbox 実行を組み込みたい場合 |
+| TypeScript SDK | Node.js / TypeScript のアプリケーションに組み込みたい場合 |
+| REST API | 上記以外の言語、または HTTP 経由で sandbox 管理基盤と連携したい場合 |
+
+いずれも「ローカルで実行するか、Docker Cloud Sandboxes 上で実行するか」を選べる構成になっています。長時間の自動ジョブでは、クラウド側の TTL や課金の扱い（第6章）を合わせて設計してください。
+
+## 学習の流れ
+
+1. 読む — SDK 2種と REST API の使い分け表を確認する
+2. 手元で動かす — 使っている言語の最小例を公式の Get started 手順に沿って実行する
+3. 演習で確かめる — [第13章](13-exercises.qmd) の第12章の問題
+
+## まとめ
+
+- 公式経路は Go SDK、TypeScript SDK、REST API の3つ。Python SDK は公式にはない
+- 最小パターンは「作成 → コマンド実行 → 削除」で、CLI の基本操作と対応する
+- SDK / API は実験的な領域であるため、バージョン依存を前提に設計する
+
+次は [演習問題](13-exercises.qmd) で、各章の理解度を確認します。

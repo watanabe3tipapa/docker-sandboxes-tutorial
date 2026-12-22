@@ -1,0 +1,14 @@
+# 通常の（対照用の）開発コンテナの Dockerfile 例
+#
+# 注意: これは `sbx create/run` が使う定義ではありません。
+# Docker Sandboxes のエージェント環境は Kit（YAML成果物、sbx kit）で
+# 定義します。第11章を参照してください。
+# このファイルは「通常のコンテナと sandbox の違い」を見るための対照例です。
+FROM docker:latest
+
+LABEL maintainer="docker-sandboxes-tutorial"
+
+RUN apk add --no-cache bash curl git
+
+WORKDIR /workspace
+CMD ["bash"]
